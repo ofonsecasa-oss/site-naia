@@ -19,7 +19,7 @@
         <div class="auth-welcome">
           <p class="eyebrow">Portal de la comunidad</p>
           <h1 id="auth-title">Lo nuestro,<br /><em>en un solo lugar.</em></h1>
-          <p>Documentos, avisos y, próximamente, reservas y servicios para residentes.</p>
+          <p>Documentos, reservas de áreas comunes y registro de visitas.</p>
         </div>
         <p class="auth-footnote">Acceso exclusivo para usuarios autorizados.</p>
       </div>
@@ -53,10 +53,6 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M16 11h6"/></svg>
             Administración
           </a>
-          <button class="nav-link future-link" type="button" data-future="Avisos">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7M10 19h4"/></svg>
-            Avisos <span>Pronto</span>
-          </button>
           <a class="nav-link" href="/">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v3M19 4v3M4 9h16M5 6h14a1 1 0 0 1 1 1v13H4V7a1 1 0 0 1 1-1zM8 13h3v3H8z"/></svg>
             Reservas
@@ -170,19 +166,9 @@
 
         <section class="coming-next" aria-labelledby="next-title">
           <div class="next-intro">
-            <p class="eyebrow">Siguiente etapa</p>
-            <h2 id="next-title">Esto apenas comienza.</h2>
-            <p>La base está preparada para sumar comunicación y coordinación sin convertir el portal en otro grupo de mensajes.</p>
+            <h2 id="next-title">Áreas comunes</h2>
           </div>
-          <article class="feature-card feature-card-disabled" aria-disabled="true">
-            <span class="feature-number">01</span>
-            <div class="feature-icon coral"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7M10 19h4"/></svg></div>
-            <h3>Avisos y notificaciones</h3>
-            <p>Comunicados importantes, mantenimientos y recordatorios visibles para todos.</p>
-            <span class="status-pill">Próximamente</span>
-          </article>
           <a class="feature-card feature-card-link" href="/" aria-label="Abrir reservas de áreas comunes">
-            <span class="feature-number">02</span>
             <div class="feature-icon sand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v3M19 4v3M4 9h16M5 6h14a1 1 0 0 1 1 1v13H4V7a1 1 0 0 1 1-1zM8 13h3v3H8z"/></svg></div>
             <h3>Reservas de áreas comunes</h3>
             <p>Calendario, disponibilidad y reservas de los espacios compartidos.</p>
@@ -196,12 +182,6 @@
         <p>Un espacio común para la información que compartimos.</p>
         <span>Portal privado · 2026</span>
       </footer>
-    </div>
-
-    <div class="toast" id="toast" role="status" aria-live="polite">
-      <span class="toast-icon">✦</span>
-      <div><strong id="toast-title">Próximamente</strong><p id="toast-message">Esta sección está contemplada para una siguiente etapa.</p></div>
-      <button type="button" id="toast-close" aria-label="Cerrar">×</button>
     </div>
 
     <script defer src="/clerk-bootstrap.js" data-page-script="./app.js"></script>

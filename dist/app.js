@@ -137,8 +137,6 @@ const resultsCount = document.querySelector("#results-count");
 const clearFilters = document.querySelector("#clear-filters");
 const emptyState = document.querySelector("#empty-state");
 const sortSelect = document.querySelector("#sort-select");
-const toast = document.querySelector("#toast");
-let toastTimer;
 
 const normalize = (value) => value
   .toLocaleLowerCase("es")
@@ -258,22 +256,6 @@ document.addEventListener("keydown", (event) => {
     search.blur();
   }
 });
-
-function showToast(section) {
-  clearTimeout(toastTimer);
-  document.querySelector("#toast-title").textContent = `${section}: próxima etapa`;
-  document.querySelector("#toast-message").textContent = section === "Reservas"
-    ? "La estructura contempla un calendario para las áreas comunes."
-    : "La estructura contempla comunicados y notificaciones para residentes.";
-  toast.classList.add("visible");
-  toastTimer = setTimeout(() => toast.classList.remove("visible"), 4200);
-}
-
-document.querySelectorAll(".future-link").forEach((button) => {
-  button.addEventListener("click", () => showToast(button.dataset.future));
-});
-document.querySelector("#toast-close").addEventListener("click", () => toast.classList.remove("visible"));
-document.querySelector(".resident-button")?.addEventListener("click", () => showToast("Perfil de residente"));
 
 function updateDocumentStats() {
   document.querySelector("#hero-document-count").textContent = documents.length;
