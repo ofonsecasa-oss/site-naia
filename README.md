@@ -23,7 +23,7 @@ Las funciones globales iniciales son `administrator`, `security` y
 
 ## Reservaciones
 
-El módulo `/reservations` incluye calendario mensual, disponibilidad por
+El módulo de reservas es la página de inicio (`/`) e incluye calendario mensual, disponibilidad por
 bloques, creación y cancelación de reservas, y vista administrativa para áreas,
 reglas y acceso por vivienda. Seguridad puede consultar el calendario y los
 datos responsables, pero no administrar ni crear reservas desde su función.
@@ -50,6 +50,8 @@ depósitos y aprobación se configuran por área.
 6. Iniciar sesión, abrir `/admin.html` y crear el administrador inicial.
 
 ## Documentos
+
+La biblioteca se encuentra en `/documentos`.
 
 Mientras se completa la interfaz de carga a R2, los archivos viven en
 `dist/documents/` y su catálogo en `dist/app.js`. Las rutas bajo `/documents/`

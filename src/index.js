@@ -1660,6 +1660,10 @@ export default {
   async fetch(request, env) {
     try {
       const url = new URL(request.url);
+      if (/^\/reservations(?:\.html)?\/?$/.test(url.pathname)) {
+        url.pathname = "/";
+        return Response.redirect(url, 308);
+      }
       if (url.pathname === "/clerk-bootstrap.js") return handleClerkBootstrap(request, env);
       if (url.pathname.startsWith("/api/")) return await handleApi(request, env, url);
       if (url.pathname.startsWith("/documents/")) return await protectDocument(request, env);
