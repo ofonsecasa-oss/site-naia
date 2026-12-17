@@ -429,6 +429,9 @@ button:disabled { cursor: wait; opacity: .58; }
 .reservation-alert { display: flex; gap: 12px; align-items: center; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: #fff; margin-bottom: 22px; }
 .reservation-alert strong { color: var(--ink); }
 .reservation-alert p { margin: 0; color: var(--muted); }
+.reservation-access-notice { display: block; border-color: #e1b4a9; background: #fff5f1; }
+.reservation-access-notice strong { display: block; margin-bottom: 6px; color: var(--rust-dark); }
+.reservation-access-notice ul { margin: 8px 0; padding-inline-start: 22px; overflow-wrap: anywhere; }
 .reservation-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: start; }
 .calendar-card, .day-panel, .reservation-admin { background: #fff; border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 18px 50px rgba(71, 48, 42, .06); }
 .calendar-card { padding: 28px; }
@@ -504,6 +507,7 @@ button:disabled { cursor: wait; opacity: .58; }
 .terms-check { display: flex; align-items: flex-start; gap: 9px; }
 .terms-check span { font-weight: 400 !important; }
 .dialog-feedback { min-height: 1.2em; margin: 0; color: var(--brand); }
+#reservation-feedback:not(:empty) { padding: 12px; border-radius: 8px; background: #fff5f1; overflow-wrap: anywhere; }
 .area-dialog { width: min(900px, calc(100vw - 32px)); }
 .area-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .area-form-grid .wide-field { grid-column: 1 / -1; }

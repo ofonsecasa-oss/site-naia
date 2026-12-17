@@ -1,4 +1,5 @@
 const reservationAlert = document.querySelector("#reservation-alert");
+const reservationAccessNotice = document.querySelector("#reservation-access-notice");
 const reservationWorkspace = document.querySelector("#reservation-workspace");
 const calendarMonth = document.querySelector("#calendar-month");
 const calendarGrid = document.querySelector("#calendar-grid");
@@ -8,6 +9,8 @@ const eligibilityNote = document.querySelector("#eligibility-note");
 const daySlots = document.querySelector("#day-slots");
 const reservationDialog = document.querySelector("#reservation-dialog");
 const reservationForm = document.querySelector("#reservation-form");
+const reservationFeedback = document.querySelector("#reservation-feedback");
+const reservationSubmit = reservationForm.querySelector('[type="submit"]');
 const areaDialog = document.querySelector("#area-dialog");
 const areaForm = document.querySelector("#area-form");
 const slotEditorList = document.querySelector("#slot-editor-list");
@@ -57,7 +60,11 @@ function dateFromIso(value) {
 function errorMessage(code, payload = {}) {
   return ({
     slot_unavailable: "Ese bloque acaba de ser reservado. Elige otro.",
-    unit_reservations_suspended: payload.reason || "La vivienda tiene suspendido el acceso a reservaciones.",
+    unit_reservations_suspended: [
+      "No puedes hacer reservas para esta vivienda porque la administración suspendió su acceso.",
+      payload.reason?.trim(),
+      "Contacta a administración para más información.",
+    ].filter(Boolean).join(" "),
     not_current_resident: "No tienes una residencia activa para esa fecha.",
     notice_period: "Este bloque ya no cumple con la anticipación mínima.",
     advance_limit: "La fecha supera la anticipación máxima permitida.",
@@ -127,6 +134,7 @@ function bookingWindow(area, slot, date) {
 }
 
 function unitsAvailableForArea(areaId) {
+  if (profile.roles.includes("security") && !profile.roles.includes("administrator")) return [];
   const activeReservations = eligibility.activeReservations || [];
   return eligibility.units.filter((unit) => unit.reservations_enabled
     && !activeReservations.some((reservation) => reservation.unit_id === unit.id
@@ -174,14 +182,22 @@ function renderSelectedDay() {
   selectedDayTitle.textContent = dayLabel.charAt(0).toUpperCase() + dayLabel.slice(1);
   const securityReadOnly = profile?.roles?.includes("security") && !profile?.roles?.includes("administrator");
   const enabledUnits = securityReadOnly ? [] : eligibility.units.filter((unit) => unit.reservations_enabled);
-  if (enabledUnits.length) {
+  const suspendedUnits = securityReadOnly ? [] : eligibility.units.filter((unit) => !unit.reservations_enabled);
+  reservationAccessNotice.hidden = suspendedUnits.length === 0;
+  reservationAccessNotice.innerHTML = suspendedUnits.length
+    ? `<strong>${enabledUnits.length ? "Algunas viviendas tienen las reservas suspendidas" : "No puedes hacer reservas"}</strong>
+      <p>La administración suspendió el acceso a reservas para ${suspendedUnits.length === 1 ? "esta vivienda" : "estas viviendas"}.</p>
+      <ul>${suspendedUnits.map((unit) => `<li>Vivienda ${escapeHtml(unit.number)}${unit.reservation_block_reason?.trim() ? ` · ${escapeHtml(unit.reservation_block_reason.trim())}` : ""}</li>`).join("")}</ul>
+      <p>Contacta a administración para más información.</p>`
+    : "";
+  if (securityReadOnly) {
+    eligibilityNote.textContent = "Acceso de seguridad: consulta únicamente.";
+  } else if (enabledUnits.length) {
     eligibilityNote.textContent = `Puedes reservar a nombre de la vivienda ${enabledUnits.map((unit) => unit.number).join(", ")}.`;
-  } else if (eligibility.units.length) {
-    eligibilityNote.textContent = eligibility.units[0].reservation_block_reason || "La vivienda tiene suspendido temporalmente el acceso a reservaciones.";
+  } else if (suspendedUnits.length) {
+    eligibilityNote.textContent = "Tu vivienda tiene las reservas suspendidas por administración.";
   } else {
-    eligibilityNote.textContent = securityReadOnly
-      ? "Acceso de seguridad: consulta únicamente."
-      : "No tienes una ocupación residencial activa para esta fecha.";
+    eligibilityNote.textContent = "No tienes una ocupación residencial activa para esta fecha.";
   }
 
   const areas = calendarData.areas.filter((area) => selectedArea === "all" || area.id === selectedArea);
@@ -207,9 +223,12 @@ function renderSelectedDay() {
         const areaUnits = unitsAvailableForArea(area.id);
         const areaLimitReached = enabledUnits.length > 0 && areaUnits.length === 0;
         const canReserve = areaUnits.length > 0 && windowStatus.open;
-        const label = windowStatus.open && areaLimitReached
-          ? "La vivienda ya tiene una reserva activa en esta área"
-          : windowStatus.label;
+        let label = windowStatus.label;
+        if (windowStatus.open && suspendedUnits.length && !enabledUnits.length) {
+          label = "Reservas suspendidas para tu vivienda";
+        } else if (windowStatus.open && areaLimitReached) {
+          label = "La vivienda ya tiene una reserva activa en esta área";
+        }
         return `<article class="slot-row ${canReserve ? "available" : "closed"}"><div><strong>${escapeHtml(slot.name)}</strong><span>${slot.starts_at}–${slot.ends_at}</span></div><p>${escapeHtml(label)}</p>${canReserve ? `<button type="button" data-reserve-area="${escapeHtml(area.id)}" data-reserve-slot="${escapeHtml(slot.id)}">Reservar</button>` : ""}</article>`;
       }).join("")}</div></section>`;
   }).join("") || `<div class="empty-day">No hay bloques configurados para este día.</div>`;
@@ -244,7 +263,8 @@ function openReservation(areaId, slotId) {
   document.querySelector("#reservation-unit").innerHTML = unitsAvailableForArea(areaId)
     .map((unit) => `<option value="${escapeHtml(unit.id)}">Vivienda ${escapeHtml(unit.number)}</option>`).join("");
   document.querySelector("#reservation-terms").innerHTML = `<strong>${slot.starts_at}–${slot.ends_at}</strong><p>${escapeHtml(area.terms_text || "Sigue las normas generales de convivencia y deja el área limpia y ordenada.")}</p>${area.fee_cents || area.deposit_cents ? `<small>Tarifa: ₡${Number(area.fee_cents / 100).toLocaleString("es-CR")} · Depósito: ₡${Number(area.deposit_cents / 100).toLocaleString("es-CR")}</small>` : ""}`;
-  document.querySelector("#reservation-feedback").textContent = "";
+  reservationFeedback.textContent = "";
+  reservationSubmit.disabled = false;
   reservationDialog.showModal();
 }
 
@@ -349,16 +369,31 @@ daySlots.addEventListener("click", async (event) => {
 
 reservationForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (reservationSubmit.disabled) return;
   const formData = new FormData(reservationForm);
-  const submit = reservationForm.querySelector('[type="submit"]');
-  submit.disabled = true;
+  reservationFeedback.textContent = "";
+  reservationSubmit.disabled = true;
+  let suspended = false;
   try {
     const result = await api("/api/reservations", { method: "POST", body: JSON.stringify({ areaId: formData.get("areaId"), slotId: formData.get("slotId"), date: formData.get("date"), unitId: formData.get("unitId"), guestCount: Number(formData.get("guestCount")), notes: formData.get("notes") }) });
     reservationDialog.close();
     await loadCalendar();
     reservationAlert.hidden = false;
     reservationAlert.innerHTML = `<strong>${result.status === "pending" ? "Solicitud enviada" : "Reserva confirmada"}.</strong><p>El calendario ya fue actualizado.</p>`;
-  } catch (error) { document.querySelector("#reservation-feedback").textContent = error.message; } finally { submit.disabled = false; }
+  } catch (error) {
+    reservationFeedback.textContent = error.message;
+    suspended = error.code === "unit_reservations_suspended";
+    if (suspended) {
+      const unit = eligibility.units.find((entry) => entry.id === formData.get("unitId"));
+      if (unit) {
+        unit.reservations_enabled = 0;
+        unit.reservation_block_reason = error.payload.reason;
+        renderSelectedDay();
+      }
+    }
+  } finally {
+    reservationSubmit.disabled = suspended;
+  }
 });
 
 document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => document.querySelector(`#${button.dataset.closeDialog}`).close()));
@@ -395,5 +430,5 @@ unitsAdminList.addEventListener("click", async (event) => {
   const reason = enabled ? "" : window.prompt("Motivo visible para los residentes de esta vivienda:", "Acceso suspendido por administración") ?? "";
   if (!enabled && !reason) return;
   button.disabled = true;
-  try { await api(`/api/admin/units/${unit.id}/reservation-access`, { method: "PATCH", body: JSON.stringify({ enabled, reason }) }); await loadAdminData(); } catch (error) { window.alert(error.message); button.disabled = false; }
+  try { await api(`/api/admin/units/${unit.id}/reservation-access`, { method: "PATCH", body: JSON.stringify({ enabled, reason }) }); await Promise.all([loadAdminData(), loadCalendar()]); } catch (error) { window.alert(error.message); button.disabled = false; }
 });

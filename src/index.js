@@ -1015,6 +1015,11 @@ async function createReservation(request, env) {
     return json({ error: "invalid_reservation" }, 400);
   }
 
+  const units = await eligibleUnits(env, context.person.id, date);
+  const unit = units.find((candidate) => candidate.id === unitId);
+  if (!unit) return json({ error: "not_current_resident" }, 403);
+  if (!unit.reservations_enabled) return json({ error: "unit_reservations_suspended", reason: unit.reservation_block_reason }, 403);
+
   const slot = await env.DB.prepare(
     `SELECT s.id, s.area_id, s.name, s.day_of_week, s.starts_at, s.ends_at,
             a.name AS area_name, a.capacity, a.active, a.terms_text,
@@ -1049,11 +1054,6 @@ async function createReservation(request, env) {
   const advanceDays = Math.round((new Date(`${date}T12:00:00Z`) - new Date(`${today}T12:00:00Z`)) / 86400000);
   if (advanceDays > Number(slot.max_advance_days)) return json({ error: "advance_limit" }, 409);
   if (slot.max_guests !== null && guestCount > Number(slot.max_guests)) return json({ error: "guest_limit" }, 409);
-
-  const units = await eligibleUnits(env, context.person.id, date);
-  const unit = units.find((candidate) => candidate.id === unitId);
-  if (!unit) return json({ error: "not_current_resident" }, 403);
-  if (!unit.reservations_enabled) return json({ error: "unit_reservations_suspended", reason: unit.reservation_block_reason }, 403);
 
   const activeAreaReservation = await env.DB.prepare(
     `SELECT id, reservation_date, starts_at, ends_at, status
